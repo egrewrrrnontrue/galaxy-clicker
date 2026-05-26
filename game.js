@@ -3,8 +3,12 @@ const gameState = {
     clicks: 0,
     clickPower: 1,
     perSecond: 0,
+    layer: 1,
+    layer2Currency: 0,
+    skillTreeUnlocked: false,
     upgrades: {},
-    autoClickers: {}
+    autoClickers: {},
+    skills: {}
 };
 
 // Upgrade definitions
@@ -63,6 +67,55 @@ const autoClickerDefinitions = {
     }
 };
 
+// Skill Tree definitions (Only for Layer 2+)
+const skillDefinitions = {
+    criticalStrike: {
+        name: '⚔️ Critical Strike',
+        description: '+50% click power',
+        cost: 500,
+        maxPurchases: 1,
+        effect: () => {
+            gameState.clickPower *= 1.5;
+        }
+    },
+    doubleReward: {
+        name: '💎 Double Reward',
+        description: '+100% clicks per click',
+        cost: 1000,
+        maxPurchases: 1,
+        effect: () => {
+            gameState.clickPower *= 2;
+        }
+    },
+    autoClickerBoost: {
+        name: '⚙️ Auto Clicker Boost',
+        description: '+50% auto clicker speed',
+        cost: 750,
+        maxPurchases: 1,
+        effect: () => {
+            gameState.perSecond *= 1.5;
+        }
+    },
+    goldenClick: {
+        name: '✨ Golden Click',
+        description: '+200% click power',
+        cost: 2000,
+        maxPurchases: 1,
+        effect: () => {
+            gameState.clickPower *= 3;
+        }
+    },
+    infinityCore: {
+        name: '∞ Infinity Core',
+        description: 'Unlock infinite progression',
+        cost: 5000,
+        maxPurchases: 1,
+        effect: () => {
+            gameState.clickPower *= 5;
+        }
+    }
+};
+
 // Initialize game state from localStorage
 function initializeGame() {
     const saved = localStorage.getItem('galaxyClickerState');
@@ -84,6 +137,13 @@ function initializeGame() {
             gameState.autoClickers[key] = 0;
         }
     });
+
+    // Initialize skills
+    Object.keys(skillDefinitions).forEach(key => {
+        if (!gameState.skills[key]) {
+            gameState.skills[key] = 0;
+        }
+    });
     
     renderGame();
 }
@@ -99,6 +159,9 @@ function resetGame() {
         gameState.clicks = 0;
         gameState.clickPower = 1;
         gameState.perSecond = 0;
+        gameState.layer = 1;
+        gameState.layer2Currency = 0;
+        gameState.skillTreeUnlocked = false;
         
         Object.keys(upgradeDefinitions).forEach(key => {
             gameState.upgrades[key] = 0;
@@ -106,6 +169,10 @@ function resetGame() {
         
         Object.keys(autoClickerDefinitions).forEach(key => {
             gameState.autoClickers[key] = 0;
+        });
+
+        Object.keys(skillDefinitions).forEach(key => {
+            gameState.skills[key] = 0;
         });
         
         localStorage.removeItem('galaxyClickerState');
@@ -121,6 +188,11 @@ function calculateCost(baseCost, count, multiplier) {
 // Handle main click
 function handleClick(event) {
     gameState.clicks += gameState.clickPower;
+    
+    // Generate Layer 2 Currency after prestige
+    if (gameState.layer >= 2) {
+        gameState.layer2Currency += Math.floor(gameState.clickPower * 0.01);
+    }
     
     // Create damage number
     const rect = document.getElementById('clickButton').getBoundingClientRect();
@@ -172,6 +244,49 @@ function buyAutoClicker(clickerKey) {
     }
 }
 
+// Buy skill (only once per skill)
+function buySkill(skillKey) {
+    const definition = skillDefinitions[skillKey];
+    const count = gameState.skills[skillKey];
+    
+    // Can only buy once
+    if (count >= definition.maxPurchases) {
+        alert('You can only purchase this skill once!');
+        return;
+    }
+    
+    if (gameState.layer2Currency >= definition.cost) {
+        gameState.layer2Currency -= definition.cost;
+        gameState.skills[skillKey]++;
+        definition.effect();
+        updateUI();
+        saveGame();
+    }
+}
+
+// Prestige to next layer
+function prestige() {
+    gameState.layer++;
+    gameState.clicks = 0;
+    gameState.clickPower *= 1.2; // +20% permanent bonus
+    
+    // Reset upgrades and auto clickers
+    Object.keys(upgradeDefinitions).forEach(key => {
+        gameState.upgrades[key] = 0;
+    });
+    
+    Object.keys(autoClickerDefinitions).forEach(key => {
+        gameState.autoClickers[key] = 0;
+    });
+    
+    gameState.perSecond = 0;
+    
+    document.getElementById('prestigeBox').style.display = 'none';
+    renderGame();
+    updateUI();
+    saveGame();
+}
+
 // Update per second value
 function updatePerSecond() {
     gameState.perSecond = 0;
@@ -185,6 +300,28 @@ function updateUI() {
     document.getElementById('clicks').textContent = Math.floor(gameState.clicks);
     document.getElementById('clickPower').textContent = Math.floor(gameState.clickPower);
     document.getElementById('perSecond').textContent = gameState.perSecond;
+    document.getElementById('layerDisplay').textContent = gameState.layer;
+    
+    // Show/hide layer 2 currency
+    const layer2Box = document.getElementById('layer2CurrencyBox');
+    if (gameState.layer >= 2) {
+        layer2Box.style.display = 'block';
+        document.getElementById('layer2Currency').textContent = Math.floor(gameState.layer2Currency);
+    } else {
+        layer2Box.style.display = 'none';
+    }
+    
+    // Check prestige milestone
+    if (gameState.layer === 1 && gameState.clicks >= 500) {
+        document.getElementById('prestigeBox').style.display = 'block';
+        document.getElementById('prestigeLayer').textContent = 'Layer 2';
+    }
+    
+    // Check skill tree unlock (10000 layer 2 currency)
+    if (gameState.layer >= 2 && gameState.layer2Currency >= 10000 && !gameState.skillTreeUnlocked) {
+        gameState.skillTreeUnlocked = true;
+        document.getElementById('skillTreeUnlock').style.display = 'block';
+    }
     
     // Update upgrade buttons
     Object.keys(upgradeDefinitions).forEach(key => {
@@ -211,10 +348,51 @@ function updateUI() {
             button.textContent = `Buy for ${cost}`;
         }
     });
+    
+    // Update skill buttons
+    Object.keys(skillDefinitions).forEach(key => {
+        const definition = skillDefinitions[key];
+        const count = gameState.skills[key];
+        const button = document.getElementById(`skill-${key}`);
+        
+        if (button) {
+            const canAfford = gameState.layer2Currency >= definition.cost;
+            const alreadyBought = count >= definition.maxPurchases;
+            button.disabled = !canAfford || alreadyBought;
+            button.textContent = alreadyBought ? 'PURCHASED' : `Buy for ${definition.cost}`;
+        }
+    });
 }
 
 // Render game UI
 function renderGame() {
+    // Render skills (only on layer 2+)
+    if (gameState.skillTreeUnlocked) {
+        const skillTreeGrid = document.getElementById('skillTreeGrid');
+        skillTreeGrid.innerHTML = '';
+        
+        Object.keys(skillDefinitions).forEach(key => {
+            const definition = skillDefinitions[key];
+            const count = gameState.skills[key];
+            
+            const div = document.createElement('div');
+            div.className = 'skill-item';
+            div.innerHTML = `
+                <span class="item-title">${definition.name}</span>
+                <span class="item-description">${definition.description}</span>
+                <span class="item-cost">Cost: ${definition.cost} Layer 2 Currency</span>
+                <button id="skill-${key}">Buy for ${definition.cost}</button>
+            `;
+            
+            div.querySelector('button').addEventListener('click', () => buySkill(key));
+            skillTreeGrid.appendChild(div);
+        });
+        
+        document.getElementById('skillTreeSection').style.display = 'block';
+    } else {
+        document.getElementById('skillTreeSection').style.display = 'none';
+    }
+    
     // Render upgrades
     const upgradesGrid = document.getElementById('upgradesGrid');
     upgradesGrid.innerHTML = '';
@@ -268,6 +446,12 @@ function renderGame() {
 function autoClick() {
     if (gameState.perSecond > 0) {
         gameState.clicks += gameState.perSecond / 10; // Update 10 times per second
+        
+        // Generate Layer 2 Currency
+        if (gameState.layer >= 2) {
+            gameState.layer2Currency += (gameState.perSecond / 10) * 0.01;
+        }
+        
         updateUI();
         saveGame();
     }
@@ -278,6 +462,10 @@ window.addEventListener('DOMContentLoaded', () => {
     initializeGame();
     document.getElementById('clickButton').addEventListener('click', handleClick);
     document.getElementById('resetButton').addEventListener('click', resetGame);
+    document.getElementById('prestigeButton').addEventListener('click', prestige);
+    document.getElementById('skillTreeToggle').addEventListener('click', () => {
+        document.getElementById('skillTreeUnlock').style.display = 'none';
+    });
     
     // Auto click every 100ms (10 times per second)
     setInterval(autoClick, 100);

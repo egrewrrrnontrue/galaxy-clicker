@@ -13,6 +13,7 @@
         <header>
             <h1>🌌 Galaxy Clicker</h1>
             <p class="tagline">https://galaxy.click/</p>
+            <p class="layer-display">Layer: <span id="layerDisplay">1</span></p>
         </header>
         
         <div class="game-area">
@@ -29,13 +30,41 @@
                     <span class="stat-label">Per Second:</span>
                     <span class="stat-value" id="perSecond">0</span>
                 </div>
+                <div class="stat-box" id="layer2CurrencyBox" style="display: none;">
+                    <span class="stat-label">Layer 2 Currency:</span>
+                    <span class="stat-value" id="layer2Currency">0</span>
+                </div>
             </div>
 
             <button id="clickButton" class="click-button">
                 ✨ CLICK ME ✨
             </button>
 
+            <!-- Prestige Box -->
+            <div id="prestigeBox" class="prestige-box" style="display: none;">
+                <h3>🌟 Prestige Opportunity!</h3>
+                <p>You've reached <span id="prestigeLayer">Layer 2</span>!</p>
+                <p>Gain <strong>+20% Click Power</strong> permanently</p>
+                <button class="prestige-button" id="prestigeButton">Ascend to Next Layer</button>
+            </div>
+
+            <!-- Skill Tree Unlock Box -->
+            <div id="skillTreeUnlock" class="skill-tree-unlock" style="display: none;">
+                <h3>🎓 Skill Tree Unlocked!</h3>
+                <p>You've mastered 10,000 Layer 2 Currency!</p>
+                <p>Access the Skill Tree for advanced abilities</p>
+                <button class="skill-tree-button" id="skillTreeToggle">Open Skill Tree</button>
+            </div>
+
             <div class="content-wrapper">
+                <!-- Skill Tree Section -->
+                <div id="skillTreeSection" class="skill-tree-section" style="display: none;">
+                    <h2>🎓 Skill Tree</h2>
+                    <div class="skill-tree-grid" id="skillTreeGrid">
+                        <!-- Skills will be populated by JavaScript -->
+                    </div>
+                </div>
+
                 <div class="upgrades-section">
                     <h2>⚡ Upgrades</h2>
                     <div class="upgrades-grid" id="upgradesGrid">
