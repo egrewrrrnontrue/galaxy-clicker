@@ -69,50 +69,224 @@ const autoClickerDefinitions = {
 
 // Skill Tree definitions (Only for Layer 2+)
 const skillDefinitions = {
-    criticalStrike: {
-        name: '⚔️ Critical Strike',
+    // Row 1 - Left Column
+    powerStrike: {
+        name: '⚔️ Power Strike',
         description: '+50% click power',
         cost: 500,
         maxPurchases: 1,
-        effect: () => {
-            gameState.clickPower *= 1.5;
-        }
+        effect: () => { gameState.clickPower *= 1.5; }
     },
-    doubleReward: {
-        name: '💎 Double Reward',
-        description: '+100% clicks per click',
-        cost: 1000,
-        maxPurchases: 1,
-        effect: () => {
-            gameState.clickPower *= 2;
-        }
-    },
-    autoClickerBoost: {
-        name: '⚙️ Auto Clicker Boost',
-        description: '+50% auto clicker speed',
+    // Row 1 - Center Column
+    criticalStrike: {
+        name: '🔥 Critical Strike',
+        description: '+100% click power',
         cost: 750,
         maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 2; }
+    },
+    // Row 1 - Right Column
+    megaStrike: {
+        name: '💥 Mega Strike',
+        description: '+150% click power',
+        cost: 1000,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 2.5; }
+    },
+    // Row 1 - Far Right Column
+    ultraStrike: {
+        name: '⚡ Ultra Strike',
+        description: '+200% click power',
+        cost: 1500,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 3; }
+    },
+    // Row 1 - Far Far Right Column
+    infinityStrike: {
+        name: '∞ Infinity Strike',
+        description: '+300% click power',
+        cost: 2500,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 4; }
+    },
+
+    // Row 2 - Left Column
+    autoBoost1: {
+        name: '⚙️ Auto Boost I',
+        description: '+50% auto speed',
+        cost: 600,
+        maxPurchases: 1,
+        effect: () => { gameState.perSecond *= 1.5; }
+    },
+    // Row 2 - Center Column
+    autoBoost2: {
+        name: '🔧 Auto Boost II',
+        description: '+100% auto speed',
+        cost: 900,
+        maxPurchases: 1,
+        effect: () => { gameState.perSecond *= 2; }
+    },
+    // Row 2 - Right Column
+    autoBoost3: {
+        name: '⚡ Auto Boost III',
+        description: '+150% auto speed',
+        cost: 1200,
+        maxPurchases: 1,
+        effect: () => { gameState.perSecond *= 2.5; }
+    },
+    // Row 2 - Far Right Column
+    autoBoost4: {
+        name: '🚀 Auto Boost IV',
+        description: '+200% auto speed',
+        cost: 1800,
+        maxPurchases: 1,
+        effect: () => { gameState.perSecond *= 3; }
+    },
+    // Row 2 - Far Far Right Column
+    autoBoost5: {
+        name: '💎 Auto Boost V',
+        description: '+300% auto speed',
+        cost: 3000,
+        maxPurchases: 1,
+        effect: () => { gameState.perSecond *= 4; }
+    },
+
+    // Row 3 - Left Column
+    doubleReward1: {
+        name: '💰 Double Reward I',
+        description: 'x1.5 all gains',
+        cost: 800,
+        maxPurchases: 1,
         effect: () => {
+            gameState.clickPower *= 1.5;
             gameState.perSecond *= 1.5;
         }
     },
-    goldenClick: {
-        name: '✨ Golden Click',
-        description: '+200% click power',
-        cost: 2000,
+    // Row 3 - Center Column
+    doubleReward2: {
+        name: '💎 Double Reward II',
+        description: 'x2 all gains',
+        cost: 1100,
+        maxPurchases: 1,
+        effect: () => {
+            gameState.clickPower *= 2;
+            gameState.perSecond *= 2;
+        }
+    },
+    // Row 3 - Right Column
+    doubleReward3: {
+        name: '✨ Triple Reward',
+        description: 'x2.5 all gains',
+        cost: 1600,
+        maxPurchases: 1,
+        effect: () => {
+            gameState.clickPower *= 2.5;
+            gameState.perSecond *= 2.5;
+        }
+    },
+    // Row 3 - Far Right Column
+    doubleReward4: {
+        name: '🌟 Quad Reward',
+        description: 'x3 all gains',
+        cost: 2200,
         maxPurchases: 1,
         effect: () => {
             gameState.clickPower *= 3;
+            gameState.perSecond *= 3;
         }
     },
-    infinityCore: {
-        name: '∞ Infinity Core',
-        description: 'Unlock infinite progression',
-        cost: 5000,
+    // Row 3 - Far Far Right Column
+    doubleReward5: {
+        name: '⭐ Infinite Reward',
+        description: 'x5 all gains',
+        cost: 4000,
         maxPurchases: 1,
         effect: () => {
             gameState.clickPower *= 5;
+            gameState.perSecond *= 5;
         }
+    },
+
+    // Row 4 - Left Column
+    efficiencyI: {
+        name: '🎯 Efficiency I',
+        description: '+25% efficiency',
+        cost: 700,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 1.25; }
+    },
+    // Row 4 - Center Column
+    efficiencyII: {
+        name: '🎯 Efficiency II',
+        description: '+50% efficiency',
+        cost: 1000,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 1.5; }
+    },
+    // Row 4 - Right Column
+    efficiencyIII: {
+        name: '🏆 Efficiency III',
+        description: '+75% efficiency',
+        cost: 1400,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 1.75; }
+    },
+    // Row 4 - Far Right Column
+    efficiencyIV: {
+        name: '👑 Efficiency IV',
+        description: '+100% efficiency',
+        cost: 2000,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 2; }
+    },
+    // Row 4 - Far Far Right Column
+    efficiencyV: {
+        name: '💫 Efficiency V',
+        description: '+150% efficiency',
+        cost: 3500,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 2.5; }
+    },
+
+    // Row 5 - Left Column
+    powerSurge1: {
+        name: '⚡ Power Surge I',
+        description: 'Surge +100%',
+        cost: 900,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 2; }
+    },
+    // Row 5 - Center Column
+    powerSurge2: {
+        name: '🔋 Power Surge II',
+        description: 'Surge +150%',
+        cost: 1300,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 2.5; }
+    },
+    // Row 5 - Right Column
+    powerSurge3: {
+        name: '⚡ Power Surge III',
+        description: 'Surge +200%',
+        cost: 1800,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 3; }
+    },
+    // Row 5 - Far Right Column
+    powerSurge4: {
+        name: '🌪️ Power Surge IV',
+        description: 'Surge +300%',
+        cost: 2800,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 4; }
+    },
+    // Row 5 - Far Far Right Column
+    powerSurge5: {
+        name: '🌠 Power Surge V',
+        description: 'Surge +500%',
+        cost: 5000,
+        maxPurchases: 1,
+        effect: () => { gameState.clickPower *= 6; }
     }
 };
 
@@ -380,7 +554,7 @@ function renderGame() {
             div.innerHTML = `
                 <span class="item-title">${definition.name}</span>
                 <span class="item-description">${definition.description}</span>
-                <span class="item-cost">Cost: ${definition.cost} Layer 2 Currency</span>
+                <span class="item-cost">Cost: ${definition.cost} Currency</span>
                 <button id="skill-${key}">Buy for ${definition.cost}</button>
             `;
             
