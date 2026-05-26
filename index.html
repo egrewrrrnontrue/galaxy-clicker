@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🌌 Galaxy Clicker</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background: #0a001f;
+        color: #00ffcc;
+        text-align: center;
+        margin: 0;
+        padding: 20px;
+    }
+    .galaxy {
+        font-size: 150px;
+        cursor: pointer;
+        transition: transform 0.1s;
+        user-select: none;
+    }
+    .galaxy:active {
+        transform: scale(0.85);
+    }
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .stats {
+        font-size: 24px;
+        margin: 20px 0;
+    }
+    .shop {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 15px;
+        margin-top: 30px;
+    }
+    .item {
+        background: #1a0033;
+        padding: 15px;
+        border-radius: 12px;
+        border: 2px solid #00ffcc;
+        text-align: left;
+    }
+    button {
+        background: #330066;
+        color: #00ffcc;
+        border: 2px solid #00ffcc;
+        padding: 12px 20px;
+        margin: 5px;
+        border-radius: 8px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #550099;
+    }
+    .floating {
+        position: absolute;
+        font-size: 24px;
+        pointer-events: none;
+        animation: floatUp 1.5s forwards;
+        color: #ffff00;
+    }
+    @keyframes floatUp {
+        to { transform: translateY(-100px); opacity: 0; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🌌 Galaxy Clicker</h1>
+    <div class="stats">
+        Stars: <span id="stars">0</span>
+        <br>
+        Stars per second: <span id="sps">0</span>
+    </div>
+
+    <div class="galaxy" id="clicker">🌌</div>
+    <p>Click the galaxy!</p>
+
+    <div class="shop">
+        <div class="item">
+            <h3>⭐ Star Collector</h3>
+            <p>Cost: <span id="cost1">15</span></p>
+            <p>Produces: 1 star/sec</p>
+            <p>Owned: <span id="owned1">0</span></p>
+            <button onclick="buy(1)">Buy</button>
+        </div>
+
+        <div class="item">
+            <h3>🪐 Nebula Farm</h3>
+            <p>Cost: <span id="cost2">80</span></p>
+            <p>Produces: 6 stars/sec</p>
+            <p>Owned: <span id="owned2">0</span></p>
+            <button onclick="buy(2)">Buy</button>
+        </div>
+
+        <div class="item">
+            <h3>🌑 Black Hole</h3>
+            <p>Cost: <span id="cost3">450</span></p>
+            <p>Produces: 35 stars/sec</p>
+            <p>Owned: <span id="owned3">0</span></p>
+            <button onclick="buy(3)">Buy</button>
+        </div>
+
+        <div class="item">
+            <h3>💥 Supernova</h3>
+            <p>Cost: <span id="cost4">2500</span></p>
+            <p>Produces: 200 stars/sec</p>
+            <p>Owned: <span id="owned4">0</span></p>
+            <button onclick="buy(4)">Buy</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Game variables
+let stars = 0;
+let sps = 0;
+
+const buildings = [
+    { name: "collector", cost: 15, production: 1, owned: 0, multiplier: 1.15 },
+    { name: "nebula", cost: 80, production: 6, owned: 0, multiplier: 1.15 },
+    { name: "blackhole", cost: 450, production: 35, owned: 0, multiplier: 1.15 },
+    { name: "supernova", cost: 2500, production: 200, owned: 0, multiplier: 1.15 }
+];
+
+// Update display
+function updateUI() {
+    document.getElementById("stars").textContent = Math.floor(stars).toLocaleString();
+    document.getElementById("sps").textContent = sps.toFixed(1);
+
+    for (let i = 0; i < 4; i++) {
+        document.getElementById(`cost${i+1}`).textContent = Math.floor(buildings[i].cost);
+        document.getElementById(`owned${i+1}`).textContent = buildings[i].owned;
+    }
+}
+
+// Click handler
+document.getElementById("clicker").addEventListener("click", (e) => {
+    stars += 1;
+    
+    // Floating text
+    const float = document.createElement("div");
+    float.className = "floating";
+    float.textContent = "+1";
+    float.style.left = e.clientX + "px";
+    float.style.top = e.clientY + "px";
+    document.body.appendChild(float);
+    
+    setTimeout(() => float.remove(), 1500);
+    
+    updateUI();
+});
+
+// Buy building
+function buy(index) {
+    const b = buildings[index-1];
+    if (stars >= b.cost) {
+        stars -= b.cost;
+        b.owned++;
+        b.cost = Math.floor(b.cost * b.multiplier);
+        
+        // Recalculate SPS
+        sps = buildings.reduce((total, building) => {
+            return total + building.owned * building.production;
+        }, 0);
+        
+        updateUI();
+    }
+}
+
+// Game loop
+setInterval(() => {
+    stars += sps / 10;
+    updateUI();
+}, 100);
+
+updateUI();
+</script>
+</body>
+</html>
