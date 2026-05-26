@@ -1,216 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>🌌 Galaxy Clicker</title>
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        background: #0a001f;
-        color: #00ffcc;
-        text-align: center;
-        margin: 0;
-        padding: 20px;
-    }
-    .container { max-width: 1250px; margin: 0 auto; }
-    .galaxy {
-        font-size: 240px;
-        cursor: pointer;
-        transition: transform 0.1s;
-        user-select: none;
-    }
-    .galaxy:active { transform: scale(0.78); }
-    .stats {
-        font-size: 26px;
-        margin: 15px 0;
-        background: rgba(20, 0, 50, 0.8);
-        padding: 12px;
-        border-radius: 12px;
-    }
-    .shop {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
-        margin-top: 30px;
-    }
-    .item {
-        background: #1a0033;
-        padding: 18px;
-        border-radius: 15px;
-        border: 3px solid #00ffcc;
-    }
-    .skull-tree {
-        margin-top: 40px;
-        background: #1a0000;
-        padding: 20px;
-        border: 3px solid #ff3333;
-        border-radius: 15px;
-    }
-    button {
-        background: #330066;
-        color: #00ffcc;
-        border: 2px solid #00ffcc;
-        padding: 14px;
-        font-size: 17px;
-        cursor: pointer;
-        width: 100%;
-        margin-top: 8px;
-        border-radius: 8px;
-    }
-    button:hover { background: #550099; }
-    .rebirth-btn {
-        background: #990000;
-        border-color: #ff6666;
-        font-size: 19px;
-        padding: 16px;
-        margin: 25px 0;
-    }
-    .skull-btn {
-        background: #330000;
-        border-color: #ff4444;
-    }
-    .floating { position: absolute; font-size: 36px; color: #ffff00; pointer-events: none; animation: floatUp 1.6s forwards; }
-    @keyframes floatUp { to { transform: translateY(-180px); opacity: 0; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galaxy Clicker</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="container">
-    <h1>🌌 Galaxy Clicker</h1>
-    
-    <div class="stats">
-        Stars: <span id="stars">0</span><br>
-        SPS: <span id="sps">0</span><br>
-        GP: <span id="gp">0</span> | 
-        CE: <span id="ce">0</span> | 
-        VS: <span id="vs">0</span> | 
-        Skull Essence: <span id="se">0</span>
+    <div class="container">
+        <h1>🌌 Galaxy Clicker</h1>
+        
+        <div class="game-area">
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="stat-label">Clicks:</span>
+                    <span class="stat-value" id="clicks">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Click Power:</span>
+                    <span class="stat-value" id="clickPower">1</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Per Second:</span>
+                    <span class="stat-value" id="perSecond">0</span>
+                </div>
+            </div>
+
+            <button id="clickButton" class="click-button">
+                ✨ CLICK ME ✨
+            </button>
+
+            <div class="upgrades-section">
+                <h2>Upgrades</h2>
+                <div class="upgrades-grid" id="upgradesGrid">
+                    <!-- Upgrades will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="auto-clickers-section">
+                <h2>Auto Clickers</h2>
+                <div class="auto-clickers-grid" id="autoClickersGrid">
+                    <!-- Auto clickers will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="galaxy" id="clicker">🌌</div>
-    <p>Click the galaxy!</p>
-
-    <div class="shop" id="shop"></div>
-
-    <button class="rebirth-btn" id="rebirthBtn" onclick="rebirth()" style="display:none;">
-        REBIRTH • Layer 4<br>
-        <small>Gain Skull Essence</small>
-    </button>
-
-    <div class="skull-tree">
-        <h2>💀 Skull Tree (Layer 4)</h2>
-        <div id="skullTree"></div>
-    </div>
-
-    <div style="margin-top:30px;">
-        <button onclick="resetGame()">Full Reset (All Layers)</button>
-    </div>
-</div>
-
-<script>
-// Variables
-let stars = 0;
-let gp = 0, ce = 0, vs = 0, se = 0;
-let sps = 0;
-
-const buildings = [
-    {id:1, name:"⭐ Star Collector", cost:15, prod:1, owned:0, mult:1.14},
-    {id:2, name:"🪐 Nebula Farm", cost:80, prod:6, owned:0, mult:1.14},
-    {id:3, name:"🌑 Black Hole", cost:450, prod:35, owned:0, mult:1.14},
-    {id:4, name:"💥 Supernova", cost:2500, prod:200, owned:0, mult:1.14},
-    {id:5, name:"🌟 Galaxy Core", cost:12000, prod:1200, owned:0, mult:1.14},
-    {id:6, name:"🌀 Cosmic Singularity", cost:65000, prod:7500, owned:0, mult:1.14},
-    {id:7, name:"🌌 Universal Nexus", cost:350000, prod:45000, owned:0, mult:1.14}
-];
-
-const skullTree = [
-    {id:1, name:"Death Multiplier", cost:1, effect:0.6, desc:"+60% Production", purchased:false},
-    {id:2, name:"Soul Harvester", cost:3, effect:1.2, desc:"+120% Production", purchased:false},
-    {id:3, name:"Eternal Decay", cost:8, effect:2.5, desc:"+250% Production", purchased:false},
-    {id:4, name:"Grim Catalyst", cost:18, effect:4, desc:"+400% Production", purchased:false},
-    {id:5, name:"Void Emperor", cost:40, effect:8, desc:"+800% Production", purchased:false},
-    {id:6, name:"Final Oblivion", cost:100, effect:20, desc:"+2000% Production", purchased:false}
-];
-
-function getTotalMultiplier() {
-    let mult = 1;
-    mult += gp * 0.35;
-    mult += ce * 2.2;
-    mult += vs * 9;
-    mult += se * 35;
-    
-    skullTree.forEach(skill => {
-        if (skill.purchased) mult += skill.effect;
-    });
-    return mult;
-}
-
-function saveGame() {
-    localStorage.setItem("galaxyClicker4Layers", JSON.stringify({
-        stars, gp, ce, vs, se, buildings, skullTree
-    }));
-}
-
-function loadGame() {
-    const data = localStorage.getItem("galaxyClicker4Layers");
-    if (data) {
-        const parsed = JSON.parse(data);
-        stars = parsed.stars || 0;
-        gp = parsed.gp || 0;
-        ce = parsed.ce || 0;
-        vs = parsed.vs || 0;
-        se = parsed.se || 0;
-        buildings.forEach((b,i) => {
-            if (parsed.buildings[i]) {
-                b.owned = parsed.buildings[i].owned || 0;
-                b.cost = parsed.buildings[i].cost || b.cost;
-            }
-        });
-        skullTree.forEach((s,i) => {
-            if (parsed.skullTree[i]) s.purchased = parsed.skullTree[i].purchased || false;
-        });
-    }
-}
-
-function updateUI() {
-    document.getElementById("stars").textContent = Math.floor(stars).toLocaleString();
-    document.getElementById("sps").textContent = (sps * getTotalMultiplier()).toFixed(1);
-    document.getElementById("gp").textContent = gp;
-    document.getElementById("ce").textContent = ce;
-    document.getElementById("vs").textContent = vs;
-    document.getElementById("se").textContent = se;
-
-    // Buildings
-    let html = "";
-    buildings.forEach(b => {
-        html += `
-        <div class="item">
-            <h3>${b.name}</h3>
-            <p>Cost: ${Math.floor(b.cost).toLocaleString()}</p>
-            <p>Prod: ${b.prod}/sec</p>
-            <p>Owned: ${b.owned}</p>
-            <button onclick="buy(${b.id})">Buy</button>
-        </div>`;
-    });
-    document.getElementById("shop").innerHTML = html;
-
-    // Skull Tree
-    let treeHTML = "";
-    skullTree.forEach(skill => {
-        treeHTML += `
-        <button class="skull-btn" onclick="buySkull(${skill.id})" ${skill.purchased ? 'disabled' : ''}>
-            💀 ${skill.name}<br>
-            <small>Cost: ${skill.cost} SE | ${skill.desc}</small>
-        </button>`;
-    });
-    document.getElementById("skullTree").innerHTML = treeHTML;
-
-    document.getElementById("rebirthBtn").style.display = (stars > 15000) ? "block" : "none";
-}
-
-document.getElementById("clicker").addEventListener("click", (e) => {
-    stars += 1;
-    const float = document.createElement("div");
-    float.className = "floating";
-    float.textContent = "+1";
-    float.style.left = e.clientX + "px";
-    float.style.top = e.clientY +
+    <script src="game.js"></script>
+</body>
+</html>
