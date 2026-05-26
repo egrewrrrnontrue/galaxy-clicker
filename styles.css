@@ -39,23 +39,34 @@ body::before {
 }
 
 .container {
-    max-width: 900px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
 }
 
-h1 {
+header {
     text-align: center;
-    font-size: 3em;
     margin-bottom: 30px;
+}
+
+h1 {
+    font-size: 3em;
     text-shadow: 0 0 20px #00ff88, 0 0 40px #0088ff;
     animation: glow 2s ease-in-out infinite;
+    margin-bottom: 10px;
+}
+
+.tagline {
+    font-size: 1.2em;
+    color: #0088ff;
+    text-shadow: 0 0 10px #0088ff;
+    font-weight: bold;
 }
 
 h2 {
     text-align: center;
     font-size: 1.5em;
-    margin-top: 30px;
+    margin-top: 0;
     margin-bottom: 15px;
     text-shadow: 0 0 10px #00ff88;
 }
@@ -131,15 +142,22 @@ h2 {
     box-shadow: 0 0 20px rgba(0, 255, 136, 0.5), inset 0 0 10px rgba(0, 255, 136, 0.2);
 }
 
+.content-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 30px;
+}
+
 .upgrades-section,
 .auto-clickers-section {
-    margin-top: 30px;
+    margin-top: 0;
 }
 
 .upgrades-grid,
 .auto-clickers-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: 1fr;
     gap: 15px;
     margin-top: 15px;
 }
@@ -244,9 +262,48 @@ h2 {
     }
 }
 
+footer {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.reset-button {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #ff6b00, #ff0000);
+    border: 2px solid #ff00ff;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+.reset-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+}
+
+.reset-button:active {
+    transform: scale(0.95);
+}
+
+@media (max-width: 1024px) {
+    .content-wrapper {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
 @media (max-width: 768px) {
     h1 {
         font-size: 2em;
+    }
+    
+    .tagline {
+        font-size: 1em;
     }
     
     .click-button {
@@ -255,8 +312,7 @@ h2 {
         font-size: 1.2em;
     }
     
-    .upgrades-grid,
-    .auto-clickers-grid {
+    .content-wrapper {
         grid-template-columns: 1fr;
     }
 }

@@ -93,6 +93,26 @@ function saveGame() {
     localStorage.setItem('galaxyClickerState', JSON.stringify(gameState));
 }
 
+// Reset game
+function resetGame() {
+    if (confirm('Are you sure you want to reset your entire game progress? This cannot be undone!')) {
+        gameState.clicks = 0;
+        gameState.clickPower = 1;
+        gameState.perSecond = 0;
+        
+        Object.keys(upgradeDefinitions).forEach(key => {
+            gameState.upgrades[key] = 0;
+        });
+        
+        Object.keys(autoClickerDefinitions).forEach(key => {
+            gameState.autoClickers[key] = 0;
+        });
+        
+        localStorage.removeItem('galaxyClickerState');
+        renderGame();
+    }
+}
+
 // Calculate cost for an item
 function calculateCost(baseCost, count, multiplier) {
     return Math.floor(baseCost * Math.pow(multiplier(count), count));
@@ -104,7 +124,7 @@ function handleClick(event) {
     
     // Create damage number
     const rect = document.getElementById('clickButton').getBoundingClientRect();
-    createDamageNumber(gameState.clickPower, rect.left + rect.width / 2, rect.top);
+    createDamageNumber(Math.floor(gameState.clickPower), rect.left + rect.width / 2, rect.top);
     
     updateUI();
     saveGame();
@@ -257,6 +277,7 @@ function autoClick() {
 window.addEventListener('DOMContentLoaded', () => {
     initializeGame();
     document.getElementById('clickButton').addEventListener('click', handleClick);
+    document.getElementById('resetButton').addEventListener('click', resetGame);
     
     // Auto click every 100ms (10 times per second)
     setInterval(autoClick, 100);
